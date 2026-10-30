@@ -1,0 +1,31 @@
+1. What problem does MVC solve? 
+Answer: MVC helps separate and differentiate between applications, logic and data. This makes it easier to understand and work with. 
+
+2. Why should the Controller not contain the rule restaurant.rating >= 4.5?
+Answer: This is because it should help coordinate the interactions between view and model instead, as the model should help figure out which restaurants match the ratings. 
+
+3. If cards were replaced with a table, which component would change most?
+Answer: I think that the component that would change the most would be the view, since it is responsible for how the restuarant information is presented. The model and the controller would stay or operate the same. 
+
+4. Does MVC require 3 separate JavaScript files?
+Answer: No, even though there is a separation of responsibilities, it still can be in a single file. 
+
+5.  If data came from a REST API, which component should manage it?
+Answer: The model, since it is in change of obtaining, filtering and organizing the data so view can show the results, and lastly, so controller can arrange the application.
+
+MVC Detective: Identify the design problem in this code and rewrite it with better separation of responsibilities:
+Problem Code: showTopRatedButton.addEventListener("click", function () {
+const topRated = restaurantModel.restaurants.filter(function (restaurant) {
+return restaurant.rating >= 4.5;
+});
+restaurantView.displayRestaurants(topRated);
+});
+
+Explanation: The problem code put the filtering code in the event listener, as this violates the separation or responsibilities in MVC because the model should do it. The command getTopRatedRestaurants() should be there instead.
+
+My Solution: showTopRatedButton.addEventListener("click", function () {
+const topRated = restaurantModel.getTopRatedRestaurants();
+restaurantView.displayRestaurants(topRated);
+}); 
+
+EXplanation: Now model is filtering as it is in the correct spot. 
