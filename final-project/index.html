@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Syllab is a calm student planner for courses, deadlines and focused study."
+    />
+    <title>Syllab — Student planner</title>
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="module" src="js/controller.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- ===== Sign-up screen ===== -->
+    <div id="signup-screen" class="signup" hidden>
+      <main class="signup__form-side" aria-labelledby="signup-title">
+        <p class="brand">
+          <img src="images/logo.svg" alt="" class="brand__mark" width="36" height="36" />
+          Syllab
+        </p>
+        <div class="signup__content">
+          <p class="eyebrow">Start fresh</p>
+          <h1 id="signup-title" class="display">Create your calm.</h1>
+          <p class="muted">Just your name — your planner lives in this browser.</p>
+          <form id="signup-form" class="stack" novalidate>
+            <div class="field">
+              <label for="signup-name" class="label">What should we call you?</label>
+              <input
+                id="signup-name"
+                name="name"
+                class="input"
+                type="text"
+                autocomplete="given-name"
+                placeholder="Your first name"
+                maxlength="80"
+                required
+                aria-describedby="signup-help"
+              />
+              <p id="signup-name-error" class="field-error" role="alert"></p>
+            </div>
+            <button type="submit" class="btn btn--dark btn--wide">
+              Create my workspace <span aria-hidden="true">→</span>
+            </button>
+          </form>
+          <p id="signup-help" class="help">
+            No account needed. Your workspace is saved in this browser, so use the same browser to
+            come back.
+          </p>
+        </div>
+      </main>
+      <aside class="signup__art" aria-hidden="true">
+        <div class="signup__art-inner">
+          <p class="signup__quote">Your whole semester in one calm place.</p>
+          <p class="signup__sub">Courses, deadlines and focus time, side by side.</p>
+          <div class="week-preview">
+            <div class="week-preview__head">
+              <span>This week</span>
+              <span class="pill pill--sage">On track</span>
+            </div>
+            <div class="week-preview__bars">
+              <span style="--h: 50%"></span>
+              <span style="--h: 74%"></span>
+              <span style="--h: 38%"></span>
+              <span style="--h: 90%"></span>
+              <span style="--h: 62%"></span>
+              <span style="--h: 20%"></span>
+              <span style="--h: 42%"></span>
+            </div>
+            <div class="week-preview__days">
+              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span
+              ><span>Sat</span><span>Sun</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ===== Planner app ===== -->
+    <div id="app-screen" class="app" hidden>
+      <header class="mobile-bar">
+        <p class="brand">
+          <img src="images/logo.svg" alt="" class="brand__mark" width="32" height="32" />
+          Syllab
+        </p>
+        <div class="mobile-bar__actions">
+          <div class="timer-chip-slot"></div>
+          <button
+            id="menu-toggle"
+            class="icon-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="sidebar"
+            aria-label="Open menu"
+          >
+            <span class="menu-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <aside id="sidebar" class="sidebar">
+        <p class="brand sidebar__brand">
+          <img src="images/logo.svg" alt="" class="brand__mark" width="36" height="36" />
+          Syllab
+        </p>
+        <nav aria-label="Planner" class="sidebar__nav">
+          <ul>
+            <li><a href="#overview" data-route="overview">Overview</a></li>
+            <li><a href="#courses" data-route="courses">Courses</a></li>
+            <li><a href="#calendar" data-route="calendar">Calendar</a></li>
+            <li><a href="#study" data-route="study">Study tools</a></li>
+          </ul>
+        </nav>
+        <div class="sidebar__courses">
+          <h2 class="sidebar__heading">Your courses</h2>
+          <ul id="sidebar-courses"></ul>
+        </div>
+        <div class="timer-chip-slot sidebar__timer"></div>
+        <a href="#profile" id="profile-card" class="profile-card" data-route="profile">
+          <span id="profile-initials" class="avatar" aria-hidden="true"></span>
+          <span class="profile-card__text">
+            <strong id="profile-name"></strong>
+            <small id="profile-details"></small>
+          </span>
+        </a>
+      </aside>
+
+      <div class="app__main">
+        <header class="topbar">
+          <p class="topbar__crumb">
+            Semester workspace <span aria-hidden="true">/</span>
+            <span id="breadcrumb"></span>
+          </p>
+          <div class="topbar__actions">
+            <a id="alerts-link" href="#overview" class="icon-btn icon-btn--bell">
+              <span class="bell-icon" aria-hidden="true"></span>
+              <span id="alerts-dot" class="alert-dot" hidden></span>
+            </a>
+            <button id="new-assignment-btn" type="button" class="btn btn--coral">
+              + New assignment
+            </button>
+          </div>
+        </header>
+
+        <main id="main" tabindex="-1">
+          <div class="page-head">
+            <div>
+              <p id="today-label" class="eyebrow"></p>
+              <h1 id="page-title"></h1>
+              <p id="page-subtitle" class="muted"></p>
+            </div>
+            <div id="page-action"></div>
+          </div>
+          <p id="app-error" class="banner banner--error" role="alert" hidden></p>
+
+          <!-- Overview -->
+          <section id="view-overview" class="view overview" aria-labelledby="page-title">
+            <div class="overview__main">
+              <div id="metrics" class="metrics"></div>
+              <div id="alerts"></div>
+              <section
+                id="assignment-section"
+                class="card"
+                aria-labelledby="assignments-heading"
+                tabindex="-1"
+              >
+                <div class="card__head">
+                  <div>
+                    <h2 id="assignments-heading">Assignments</h2>
+                    <p class="muted">Sorted by deadline</p>
+                  </div>
+                  <button
+                    id="add-assignment-inline"
+                    type="button"
+                    class="btn btn--outline mobile-only"
+                  >
+                    Add assignment
+                  </button>
+                </div>
+                <div class="filters">
+                  <div
+                    id="status-filters"
+                    class="chip-group"
+                    role="group"
+                    aria-label="Filter assignments by status"
+                  ></div>
+                  <label class="filters__course">
+                    <span class="visually-hidden">Filter by course</span>
+                    <select id="course-filter" class="select select--small"></select>
+                  </label>
+                </div>
+                <ul id="assignment-list" class="assignment-list"></ul>
+              </section>
+              <section class="card" aria-labelledby="outlook-heading">
+                <h2 id="outlook-heading">Weekly outlook</h2>
+                <p class="muted">Open deadlines from today through the next six days</p>
+                <ul
+                  id="weekly-outlook"
+                  class="outlook"
+                  tabindex="0"
+                  aria-label="Daily outlook"
+                ></ul>
+              </section>
+            </div>
+            <div class="overview__side">
+              <section class="card card--forest" aria-labelledby="focus-promo-heading">
+                <p class="eyebrow eyebrow--light">Focus mode</p>
+                <h2 id="focus-promo-heading" class="serif-heading">Make room for deep work.</h2>
+                <p>Start a focused session without leaving your planner.</p>
+                <a href="#study" class="btn btn--light btn--wide">Start a focus session →</a>
+              </section>
+              <section class="card" aria-labelledby="goals-heading">
+                <div class="card__head card__head--plain">
+                  <h2 id="goals-heading">Study goals</h2>
+                  <a href="#study" class="text-link">View all</a>
+                </div>
+                <div id="overview-goals" class="stack"></div>
+              </section>
+            </div>
+          </section>
+
+          <!-- Courses -->
+          <section id="view-courses" class="view" aria-labelledby="page-title" hidden>
+            <div id="course-grid" class="course-grid"></div>
+          </section>
+
+          <!-- Calendar -->
+          <section id="view-calendar" class="view" aria-labelledby="page-title" hidden>
+            <div class="card card--flush">
+              <div class="calendar__head">
+                <button id="prev-month" type="button" class="icon-btn" aria-label="Previous month">
+                  ‹
+                </button>
+                <div class="calendar__title-wrap">
+                  <h2 id="month-label" aria-live="polite"></h2>
+                  <button id="today-btn" type="button" class="btn btn--outline btn--small" hidden>
+                    Today
+                  </button>
+                </div>
+                <button id="next-month" type="button" class="icon-btn" aria-label="Next month">
+                  ›
+                </button>
+              </div>
+              <div class="calendar__weekdays" aria-hidden="true">
+                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span
+                ><span>Fri</span><span>Sat</span>
+              </div>
+              <div id="calendar-grid" class="calendar__grid" role="group"></div>
+              <div class="calendar__footer">
+                <p id="holiday-status" class="help" role="status"></p>
+                <div id="calendar-deadlines" aria-live="polite"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Study tools -->
+          <section id="view-study" class="view study" aria-labelledby="page-title" hidden>
+            <section class="card card--forest timer" aria-labelledby="timer-heading">
+              <p class="eyebrow eyebrow--light">Focus session</p>
+              <h2 id="timer-heading">One thing at a time.</h2>
+              <div class="timer__dial">
+                <span
+                  id="timer-display"
+                  class="timer__time"
+                  role="timer"
+                  aria-label="Time remaining"
+                  >25:00</span
+                >
+                <span id="timer-status" class="timer__status">Ready when you are</span>
+              </div>
+              <div
+                id="timer-presets"
+                class="chip-group chip-group--center"
+                role="group"
+                aria-label="Session length"
+              ></div>
+              <label class="timer__goal">
+                <span class="label label--light">Working toward</span>
+                <select id="timer-goal" class="select"></select>
+              </label>
+              <div class="timer__buttons">
+                <button id="timer-toggle" type="button" class="btn btn--coral">Start focus</button>
+                <button id="timer-reset" type="button" class="btn btn--ghost-light" hidden>
+                  Reset
+                </button>
+              </div>
+              <p id="timer-message" class="timer__message" role="status"></p>
+            </section>
+            <section class="card" aria-labelledby="study-goals-heading">
+              <div class="card__head card__head--plain">
+                <div>
+                  <h2 id="study-goals-heading">Study goals</h2>
+                  <p class="muted">Small targets, visible progress.</p>
+                </div>
+              </div>
+              <div id="goal-list" class="stack"></div>
+            </section>
+          </section>
+
+          <!-- Profile -->
+          <section id="view-profile" class="view profile" aria-labelledby="page-title" hidden>
+            <section class="card" aria-labelledby="profile-form-heading">
+              <h2 id="profile-form-heading">Your details</h2>
+              <form id="profile-form" class="form-grid" novalidate>
+                <div class="field">
+                  <label class="label" for="profile-name-input">Name</label>
+                  <input
+                    id="profile-name-input"
+                    name="name"
+                    class="input"
+                    required
+                    maxlength="80"
+                  />
+                  <p id="profile-name-error" class="field-error" role="alert"></p>
+                </div>
+                <div class="field">
+                  <label class="label" for="profile-school">School</label>
+                  <input
+                    id="profile-school"
+                    name="school"
+                    class="input"
+                    maxlength="120"
+                    placeholder="University or college"
+                  />
+                </div>
+                <div class="field field--wide">
+                  <label class="label" for="profile-program">Program</label>
+                  <input
+                    id="profile-program"
+                    name="program"
+                    class="input"
+                    maxlength="120"
+                    placeholder="Major or program"
+                  />
+                </div>
+                <button type="submit" class="btn btn--dark">Save changes</button>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="account-heading">
+              <h2 id="account-heading">Account</h2>
+              <p class="muted">
+                Your planner is saved in this browser. Clearing your browser data or switching
+                devices will start a new workspace.
+              </p>
+              <button id="reset-btn" type="button" class="btn btn--outline btn--danger btn--wide">
+                Reset workspace
+              </button>
+            </section>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- ===== Dialogs ===== -->
+    <dialog id="course-dialog" class="dialog" aria-labelledby="course-dialog-title">
+      <form id="course-form" class="form-grid" novalidate>
+        <div class="dialog__head field--wide">
+          <h2 id="course-dialog-title">Add course</h2>
+          <button type="button" class="icon-btn" data-close aria-label="Close">×</button>
+        </div>
+        <input type="hidden" name="id" />
+        <div class="field">
+          <label class="label" for="course-name">Course name</label>
+          <input
+            id="course-name"
+            name="name"
+            class="input"
+            required
+            maxlength="100"
+            placeholder="Programming Human-Centered Interfaces"
+          />
+        </div>
+        <div class="field">
+          <label class="label" for="course-code">Course code</label>
+          <input
+            id="course-code"
+            name="code"
+            class="input"
+            required
+            maxlength="20"
+            placeholder="INST 630"
+          />
+        </div>
+        <div class="field">
+          <label class="label" for="course-instructor">Instructor</label>
+          <input id="course-instructor" name="instructor" class="input" maxlength="100" />
+        </div>
+        <div class="field">
+          <label class="label" for="course-location">Location</label>
+          <input id="course-location" name="location" class="input" maxlength="100" />
+        </div>
+        <div class="field">
+          <label class="label" for="course-schedule">Schedule</label>
+          <input
+            id="course-schedule"
+            name="schedule"
+            class="input"
+            maxlength="100"
+            placeholder="Mon & Wed, 2:00 PM"
+          />
+        </div>
+        <div class="field">
+          <label class="label" for="course-color">Color</label>
+          <select id="course-color" name="color" class="select"></select>
+        </div>
+        <div class="field field--wide">
+          <label class="label" for="course-notes">Notes</label>
+          <textarea
+            id="course-notes"
+            name="notes"
+            class="input textarea"
+            maxlength="1000"
+          ></textarea>
+        </div>
+        <p id="course-form-error" class="field-error field--wide" data-form-error role="alert"></p>
+        <div class="dialog__buttons field--wide">
+          <button type="button" class="text-btn text-btn--danger" data-delete hidden>
+            Delete course
+          </button>
+          <button type="button" class="btn btn--plain" data-close>Cancel</button>
+          <button type="submit" class="btn btn--dark">Save course</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="assignment-dialog" class="dialog" aria-labelledby="assignment-dialog-title">
+      <form id="assignment-form" class="form-grid" novalidate>
+        <div class="dialog__head field--wide">
+          <h2 id="assignment-dialog-title">New assignment</h2>
+          <button type="button" class="icon-btn" data-close aria-label="Close">×</button>
+        </div>
+        <input type="hidden" name="id" />
+        <div class="field field--wide">
+          <label class="label" for="assignment-title">Title</label>
+          <input
+            id="assignment-title"
+            name="title"
+            class="input"
+            required
+            maxlength="140"
+            placeholder="Research outline"
+          />
+        </div>
+        <div class="field">
+          <label class="label" for="assignment-course">Course</label>
+          <select id="assignment-course" name="courseId" class="select" required></select>
+        </div>
+        <div class="field">
+          <label class="label" for="assignment-due">Due</label>
+          <input id="assignment-due" name="dueAt" class="input" type="datetime-local" required />
+        </div>
+        <div class="field">
+          <label class="label" for="assignment-priority">Priority</label>
+          <select id="assignment-priority" name="priority" class="select">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="assignment-reminder">Reminder</label>
+          <select id="assignment-reminder" name="reminderHours" class="select">
+            <option value="0">No reminder</option>
+            <option value="2">2 hours before</option>
+            <option value="24" selected>1 day before</option>
+            <option value="72">3 days before</option>
+            <option value="168">1 week before</option>
+          </select>
+        </div>
+        <div class="field field--wide">
+          <label class="label" for="assignment-notes">Notes</label>
+          <textarea
+            id="assignment-notes"
+            name="notes"
+            class="input textarea"
+            maxlength="1500"
+          ></textarea>
+        </div>
+        <p
+          id="assignment-form-error"
+          class="field-error field--wide"
+          data-form-error
+          role="alert"
+        ></p>
+        <div class="dialog__buttons field--wide">
+          <button type="button" class="text-btn text-btn--danger" data-delete hidden>
+            Delete assignment
+          </button>
+          <button type="button" class="btn btn--plain" data-close>Cancel</button>
+          <button type="submit" class="btn btn--dark">Save assignment</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="goal-dialog" class="dialog" aria-labelledby="goal-dialog-title">
+      <form id="goal-form" class="form-grid" novalidate>
+        <div class="dialog__head field--wide">
+          <h2 id="goal-dialog-title">New study goal</h2>
+          <button type="button" class="icon-btn" data-close aria-label="Close">×</button>
+        </div>
+        <input type="hidden" name="id" />
+        <div class="field field--wide">
+          <label class="label" for="goal-title">Goal</label>
+          <input
+            id="goal-title"
+            name="title"
+            class="input"
+            required
+            maxlength="140"
+            placeholder="Review for the final"
+          />
+        </div>
+        <div class="field">
+          <label class="label" for="goal-minutes">Target minutes</label>
+          <input
+            id="goal-minutes"
+            name="targetMinutes"
+            class="input"
+            type="number"
+            min="5"
+            max="10000"
+            step="5"
+            value="300"
+            required
+          />
+        </div>
+        <div class="field">
+          <label class="label" for="goal-date">Target date</label>
+          <input id="goal-date" name="targetDate" class="input" type="date" required />
+        </div>
+        <p id="goal-form-error" class="field-error field--wide" data-form-error role="alert"></p>
+        <div class="dialog__buttons field--wide">
+          <button type="button" class="text-btn text-btn--danger" data-delete hidden>
+            Delete goal
+          </button>
+          <button type="button" class="btn btn--plain" data-close>Cancel</button>
+          <button type="submit" class="btn btn--dark">Save goal</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog
+      id="confirm-dialog"
+      class="dialog dialog--small"
+      role="alertdialog"
+      aria-labelledby="confirm-title"
+      aria-describedby="confirm-copy"
+    >
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-copy" class="muted"></p>
+      <div class="dialog__buttons">
+        <button id="confirm-cancel" type="button" class="btn btn--outline">Cancel</button>
+        <button id="confirm-ok" type="button" class="btn btn--danger-solid">Delete</button>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
