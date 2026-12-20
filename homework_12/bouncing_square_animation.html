@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+#container {
+  width: 400px;
+  height: 400px;
+  position: relative;
+  background: yellow;
+}
+
+#animate {
+  width: 50px;
+  height: 50px;
+  position: absolute;
+  background-color: red;
+}
+
+button {
+  margin: 5px;
+  padding: 8px 15px;
+  cursor: pointer;
+}
+
+.controls {
+  margin: 10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<h3>Bouncing Square Animation</h3>
+
+<p>
+  <button onclick="startMove()">Start</button>
+  <button onclick="pauseMove()">Pause</button>
+  <button onclick="resetMove()">Reset</button>
+</p>
+
+<div class="controls">
+  <label for="speed">Animation Speed:</label>
+  <input type="range" id="speed" min="1" max="10" value="5">
+  <span id="speedValue">5</span>
+</div>
+
+<div id="container">
+  <div id="animate"></div>
+</div>
+
+<script>
+const elem = document.getElementById("animate");
+const speedSlider = document.getElementById("speed");
+const speedValue = document.getElementById("speedValue");
+
+let x = 0;
+let y = 0;
+
+let dx = 1;
+let dy = 1;
+
+let animationId = null;
+let running = false;
+let lastTime = 0;
+
+const colors = ["red", "blue", "green", "purple", "orange"];
+let colorIndex = 0;
+
+// Update the speed slider display
+speedSlider.oninput = function() {
+  speedValue.textContent = speedSlider.value;
+};
+
+// Start the animation
+function startMove() {
+  if (running) return;
+
+  running = true;
+  lastTime = 0;
+  animationId = requestAnimationFrame(move);
+}
+
+// Animate using requestAnimationFrame
+function move(timestamp) {
+  if (!running) return;
+
+  if (lastTime === 0) {
+    lastTime = timestamp;
+  }
+
+  let deltaTime = (timestamp - lastTime) / 1000;
+  lastTime = timestamp;
+
+  let speed = speedSlider.value * 30;
+
+  x += dx * speed * deltaTime;
+  y += dy * speed * deltaTime;
+
+  // Bounce off the left and right walls
+  if (x >= 350 || x <= 0) {
+    x = Math.max(0, Math.min(350, x));
+    dx *= -1;
+    changeColor();
+  }
+
+  // Bounce off the top and bottom walls
+  if (y >= 350 || y <= 0) {
+    y = Math.max(0, Math.min(350, y));
+    dy *= -1;
+    changeColor();
+  }
+
+  elem.style.left = x + "px";
+  elem.style.top = y + "px";
+
+  animationId = requestAnimationFrame(move);
+}
+
+// Change color when the square hits a wall
+function changeColor() {
+  colorIndex = (colorIndex + 1) % colors.length;
+  elem.style.backgroundColor = colors[colorIndex];
+}
+
+// Pause the animation
+function pauseMove() {
+  running = false;
+  cancelAnimationFrame(animationId);
+  animationId = null;
+}
+
+// Reset the animation
+function resetMove() {
+  pauseMove();
+
+  x = 0;
+  y = 0;
+  dx = 1;
+  dy = 1;
+
+  colorIndex = 0;
+
+  elem.style.left = "0px";
+  elem.style.top = "0px";
+  elem.style.backgroundColor = "red";
+}
+</script>
+
+</body>
+</html>
